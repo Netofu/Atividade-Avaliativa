@@ -376,4 +376,32 @@ describe('Category Routes Integration Tests', () => {
   });
 
   describe('Edge Cases', () => {
-    it('deve lidar com caracteres especiais no nome', async ()
+    it('deve lidar com caracteres especiais no nome', async () => {
+      const response = await request(app)
+        .post('/api/categories')
+        .send({ name: 'Categoria @#$%', description: 'Teste' })
+        .expect(201);
+
+      expect(response.body.data.name).toBe('Categoria @#$%');
+    });
+
+    it('deve lidar com acentuação', async () => {
+      const response = await request(app)
+        .post('/api/categories')
+        .send({ name: 'Categoria com Acentuação', description: 'Teste' })
+        .expect(201);
+
+      expect(response.body.data.name).toBe('Categoria com Acentuação');
+    });
+
+    it('deve lidar com descrição muito longa', async () => {
+      const longDescription = 'a'.repeat(500);
+      const response = await request(app)
+        .post('/api/categories')
+        .send({ name: 'Teste', description: longDescription })
+        .expect(201);
+
+      expect(response.body.data.description).toHaveLength(500);
+    });
+  });
+});
